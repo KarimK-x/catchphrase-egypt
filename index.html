@@ -31,9 +31,6 @@
             ? Rules
           </button>
           <div class="hero__actions">
-            <button id="btn-open-sound-lab" class="icon-pill icon-pill--subtle" type="button" title="Dev Sound Lab (temporary)">
-              🧪 Audio
-            </button>
             <button id="btn-feedback-drawer" class="icon-pill icon-pill--subtle" type="button" title="Flagged Phrases">
               🚩 <span id="flagged-count-badge">0</span>
             </button>
@@ -338,31 +335,6 @@
         <div class="modal__actions">
           <button id="btn-copy-feedback" class="btn btn--primary" type="button">Copy Notes 📋</button>
           <button id="btn-clear-feedback" class="btn btn--ghost" type="button">Clear All</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Temporary Dev Sound Lab Modal (removed once we pick 1 signature sound) -->
-    <div id="modal-sound-lab" class="modal hidden" role="dialog" aria-modal="true" aria-label="Sound Lab">
-      <div class="modal__backdrop" data-close="modal-sound-lab"></div>
-      <div class="modal__card modal__card--scroll">
-        <div class="modal__header">
-          <h3 class="modal__title">Sound Lab 🧪</h3>
-          <button class="icon-btn icon-btn--sm" type="button" data-close="modal-sound-lab">✕</button>
-        </div>
-        <p class="modal__text">Temporary tester — tap ▶ on any ticking beat to hear the full 4.5s countdown into the buzzer.</p>
-
-        <div class="lab-section-label">1. Escalating Ticking Beat</div>
-        <div id="tick-options-list" class="buzzer-list"></div>
-
-        <div class="lab-section-label">2. Final Buzzer (saved options)</div>
-        <div id="buzzer-chips-list" class="buzzer-chips"></div>
-
-        <div class="modal__actions">
-          <button id="btn-preview-combo" class="btn btn--primary" type="button">
-            ▶ Play Full Countdown + Buzzer
-          </button>
-          <button class="btn btn--ghost" type="button" data-close="modal-sound-lab">Done</button>
         </div>
       </div>
     </div>

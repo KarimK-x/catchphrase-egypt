@@ -1,4 +1,4 @@
-const CACHE_NAME = "catchphrase-eg-v1";
+const CACHE_NAME = "catchphrase-eg-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",

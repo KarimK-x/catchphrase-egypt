@@ -1,4 +1,4 @@
-import { sound, TICK_PROFILES, BUZZER_PRESETS } from "./audio.js";
+import { sound } from "./audio.js";
 import { launchConfetti } from "./confetti.js";
 
 const FEEDBACK_STORAGE_KEY = "el7a2_olha_feedback_v1";
@@ -278,7 +278,6 @@ function openReadyScreen() {
 
 function beginRound() {
   sound.unlock();
-  sound.cancelPreview();
   sound.resetTickCounter();
   const range = TIMER_RANGES[state.timerMode] || TIMER_RANGES.normal;
   const randomSeconds = range.min + Math.random() * (range.max - range.min);
@@ -460,58 +459,7 @@ function showVictoryScreen() {
   state.stopConfetti = launchConfetti($("confetti-canvas"));
 }
 
-// ================= SOUND LAB (TEMPORARY TESTER) =================
-function renderSoundLab() {
-  const tickList = $("tick-options-list");
-  if (tickList) {
-    tickList.innerHTML = "";
-    TICK_PROFILES.forEach((profile) => {
-      const active = profile.id === sound.tickId;
-      const row = document.createElement("div");
-      row.className = `buzzer-row ${active ? "buzzer-row--active" : ""}`;
-      row.innerHTML = `
-        <div class="buzzer-row__info">
-          <span class="buzzer-row__name">${profile.icon} ${profile.name}${active ? " ✓" : ""}</span>
-          <span class="buzzer-row__desc">${profile.desc}</span>
-        </div>
-        <button type="button" class="buzzer-row__play" aria-label="Preview ${profile.name}">▶</button>
-      `;
-
-      row.addEventListener("click", (e) => {
-        if (e.target.closest(".buzzer-row__play")) return;
-        sound.setTickProfile(profile.id, false);
-        renderSoundLab();
-        sound.previewFullArc(profile.id, sound.buzzerId);
-      });
-
-      row.querySelector(".buzzer-row__play").addEventListener("click", (e) => {
-        e.stopPropagation();
-        sound.previewFullArc(profile.id, sound.buzzerId);
-      });
-
-      tickList.appendChild(row);
-    });
-  }
-
-  const chipList = $("buzzer-chips-list");
-  if (chipList) {
-    chipList.innerHTML = "";
-    BUZZER_PRESETS.forEach((preset) => {
-      const active = preset.id === sound.buzzerId;
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = `buzzer-chip ${active ? "buzzer-chip--active" : ""}`;
-      chip.textContent = `${preset.icon} ${preset.name}`;
-      chip.addEventListener("click", () => {
-        sound.setBuzzer(preset.id);
-        renderSoundLab();
-        sound.playBuzzer(preset.id);
-      });
-      chipList.appendChild(chip);
-    });
-  }
-}
-
+// ================= SOUND TOGGLE =================
 function toggleSound() {
   sound.unlock();
   state.soundEnabled = !state.soundEnabled;
@@ -593,14 +541,6 @@ function wireEvents() {
   $("btn-sound-toggle").addEventListener("click", toggleSound);
   $("btn-ready-sound").addEventListener("click", toggleSound);
   $("btn-feedback-drawer").addEventListener("click", openFeedbackDrawer);
-
-  $("btn-open-sound-lab").addEventListener("click", () => {
-    renderSoundLab();
-    openModal("modal-sound-lab");
-  });
-  $("btn-preview-combo").addEventListener("click", () => {
-    sound.previewFullArc();
-  });
 
   $("btn-randomize-teams").addEventListener("click", () => {
     if (state.teamNamePool.length < 2) return;
@@ -698,9 +638,6 @@ function wireEvents() {
     el.addEventListener("click", () => {
       const target = el.dataset.close;
       closeModal(target);
-      if (target === "modal-sound-lab") {
-        sound.cancelPreview();
-      }
       if (target === "modal-flag" && state.isPlaying && state.isPaused) {
         resumeRound();
       }
