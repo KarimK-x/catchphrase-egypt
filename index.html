@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D1021" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Fast-paced Egyptian Catchphrase party game. Describe the Egyptian phrase and pass the phone before it buzzes!" />
+  <meta property="og:title" content="Catchphrase — Egyptian Edition 🇪🇬" />
+  <meta property="og:description" content="Describe the Egyptian phrase and pass the phone before it buzzes!" />
+  <meta property="og:type" content="website" />
+  <title>Catchphrase — Egyptian Edition</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Subtle Urgency Edge Glow (active during play) -->
+    <div id="urgency-ring" class="urgency-ring" aria-hidden="true"></div>
+
+    <!-- ================= SCREEN 1: HOME / SETUP ================= -->
+    <section id="screen-setup" class="screen screen--active" aria-label="Game Setup">
+      <header class="hero">
+        <div class="hero__top-bar">
+          <button id="btn-how-to-play" class="icon-pill" type="button" aria-label="How to Play">
+            ? Rules
+          </button>
+          <div class="hero__actions">
+            <button id="btn-open-sound-lab" class="icon-pill icon-pill--subtle" type="button" title="Dev Sound Lab (temporary)">
+              🧪 Audio
+            </button>
+            <button id="btn-feedback-drawer" class="icon-pill icon-pill--subtle" type="button" title="Flagged Phrases">
+              🚩 <span id="flagged-count-badge">0</span>
+            </button>
+            <button id="btn-sound-toggle" class="icon-btn" type="button" aria-label="Toggle Sound">
+              🔊
+            </button>
+          </div>
+        </div>
+
+        <div class="brand">
+          <div class="brand__badge">Egyptian Edition 🇪🇬</div>
+          <h1 class="brand__title">Catchphrase</h1>
+        </div>
+      </header>
+
+      <main class="setup-body">
+        <!-- Teams -->
+        <div class="panel">
+          <div class="panel__header">
+            <h2 class="panel__title">Teams</h2>
+            <button id="btn-randomize-teams" class="text-btn" type="button">🎲 Shuffle</button>
+          </div>
+          <div class="teams-grid">
+            <div class="team-input team-input--a">
+              <label for="input-team-a">Team A</label>
+              <input id="input-team-a" type="text" maxlength="20" value="Team Koshary" />
+            </div>
+            <div class="vs-badge">VS</div>
+            <div class="team-input team-input--b">
+              <label for="input-team-b">Team B</label>
+              <input id="input-team-b" type="text" maxlength="20" value="Team Taameya" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Packs Selection -->
+        <div class="panel">
+          <div class="panel__header">
+            <h2 class="panel__title">Decks</h2>
+            <button id="btn-toggle-all-packs" class="text-btn" type="button">Select All</button>
+          </div>
+          <div id="packs-list" class="packs-grid">
+            <!-- Injected by JS -->
+          </div>
+          <p id="selected-phrases-summary" class="panel__hint">Loading decks...</p>
+        </div>
+
+        <!-- Game Settings -->
+        <div class="panel panel--compact">
+          <div class="setting-row">
+            <span class="setting-label">Play to</span>
+            <div class="segmented" data-setting="targetScore">
+              <button type="button" class="segmented__btn" data-value="5">5</button>
+              <button type="button" class="segmented__btn segmented__btn--active" data-value="7">7</button>
+              <button type="button" class="segmented__btn" data-value="10">10</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label">Buzzer pace</span>
+            <div class="segmented" data-setting="timerMode">
+              <button type="button" class="segmented__btn" data-value="fast">Fast</button>
+              <button type="button" class="segmented__btn segmented__btn--active" data-value="normal">Normal</button>
+              <button type="button" class="segmented__btn" data-value="long">Long</button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="sticky-footer">
+        <button id="btn-start-game" class="btn btn--primary btn--xl" type="button">
+          Start Game 🔥
+        </button>
+      </footer>
+    </section>
+
+    <!-- ================= SCREEN 2: ROUND READY ================= -->
+    <section id="screen-ready" class="screen" aria-label="Round Ready">
+      <div class="top-nav">
+        <button id="btn-ready-home" class="icon-pill icon-pill--subtle" type="button">← Setup</button>
+        <div class="round-pill">Round <span id="ready-round-num">1</span></div>
+        <button id="btn-ready-sound" class="icon-btn" type="button" aria-label="Toggle Sound">🔊</button>
+      </div>
+
+      <div class="scoreboard-compact">
+        <div class="score-chip score-chip--a">
+          <span class="score-chip__name" id="ready-name-a">Team Koshary</span>
+          <strong class="score-chip__val" id="ready-score-a">0</strong>
+        </div>
+        <div class="score-target">First to <span id="ready-target">7</span></div>
+        <div class="score-chip score-chip--b">
+          <span class="score-chip__name" id="ready-name-b">Team Taameya</span>
+          <strong class="score-chip__val" id="ready-score-b">0</strong>
+        </div>
+      </div>
+
+      <div class="ready-center">
+        <div class="hot-potato-icon">💣</div>
+        <h2 class="ready-title">Pass the Phone</h2>
+        <p class="ready-desc">
+          Sit alternating <strong id="ready-desc-a">Team Koshary</strong> and <strong id="ready-desc-b">Team Taameya</strong>.
+          Describe the phrase, tap <strong>Got It</strong>, and pass before it buzzes!
+        </p>
+      </div>
+
+      <footer class="sticky-footer">
+        <button id="btn-begin-round" class="btn btn--gold btn--xl" type="button">
+          Start Round ▶️
+        </button>
+      </footer>
+    </section>
+
+    <!-- ================= SCREEN 3: ACTIVE PLAY ================= -->
+    <section id="screen-play" class="screen" aria-label="Playing">
+      <div class="play-header">
+        <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause">⏸️</button>
+
+        <div class="play-status">
+          <span id="timer-pulse-dot" class="pulse-dot"></span>
+          <span id="play-status-text">Live</span>
+        </div>
+
+        <button id="btn-flag-phrase" class="icon-btn icon-btn--flag" type="button" title="Flag phrase">
+          🚩
+        </button>
+      </div>
+
+      <!-- Mini Score Strip -->
+      <div class="mini-scores">
+        <span class="mini-scores__a"><b id="play-name-a">A</b>: <span id="play-score-a">0</span></span>
+        <span class="mini-scores__sep">·</span>
+        <span class="mini-scores__b"><b id="play-name-b">B</b>: <span id="play-score-b">0</span></span>
+      </div>
+
+      <!-- Pass Phone Flash Banner -->
+      <div id="pass-banner" class="pass-banner" aria-live="polite">
+        Pass the phone! 👉
+      </div>
+
+      <!-- Main Catchphrase Card -->
+      <div class="card-stage">
+        <div id="phrase-card" class="phrase-card">
+          <div class="phrase-card__meta">
+            <span id="card-category" class="category-pill">🎬 Movies & Plays</span>
+          </div>
+
+          <div id="card-text" class="phrase-card__text arabic-text" dir="rtl" lang="ar">
+            أنا مش قصير أوزعة
+          </div>
+
+          <div class="phrase-card__footer">
+            <button id="btn-show-hint" class="hint-toggle" type="button">💡 Hint</button>
+            <p id="card-hint" class="phrase-card__hint arabic-text hidden" dir="rtl" lang="ar"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thumb-friendly Controls -->
+      <div class="play-controls">
+        <button id="btn-skip" class="btn btn--skip" type="button">
+          <span class="btn__icon">↻</span>
+          <span class="btn__label">Skip</span>
+        </button>
+        <button id="btn-got-it" class="btn btn--success" type="button">
+          <span class="btn__icon">✓</span>
+          <span class="btn__label">Got It — Pass!</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 4: BUZZER / ROUND END ================= -->
+    <section id="screen-buzzer" class="screen" aria-label="Time Up">
+      <div class="buzzer-hero">
+        <div class="buzzer-burst">💥</div>
+        <h2 class="buzzer-title">Time's Up!</h2>
+        <div id="buzzer-last-phrase" class="last-phrase-box arabic-text" dir="rtl" lang="ar">أنا مش قصير أوزعة</div>
+      </div>
+
+      <div class="panel award-panel">
+        <h3 class="award-panel__title">Who gets the point?</h3>
+        <p class="award-panel__hint">The team <strong>NOT</strong> holding the phone wins the round</p>
+
+        <div class="award-buttons">
+          <button id="btn-award-a" class="btn btn--team-a btn--lg" type="button">
+            +1 <span id="award-name-a">Team Koshary</span>
+          </button>
+          <button id="btn-award-b" class="btn btn--team-b btn--lg" type="button">
+            +1 <span id="award-name-b">Team Taameya</span>
+          </button>
+        </div>
+
+        <button id="btn-award-none" class="text-btn text-btn--center" type="button">
+          Replay round (no points)
+        </button>
+      </div>
+
+      <details class="panel round-recap">
+        <summary class="panel__header recap-summary">
+          <span class="panel__title">Round recap</span>
+          <span id="recap-stats" class="recap-stats">0 got · 0 skipped</span>
+        </summary>
+        <div id="recap-list" class="recap-chips"></div>
+      </details>
+    </section>
+
+    <!-- ================= SCREEN 5: VICTORY ================= -->
+    <section id="screen-victory" class="screen" aria-label="Winner">
+      <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+      <div class="victory-content">
+        <div class="trophy-icon">🏆</div>
+        <div class="victory-tag">Champions</div>
+        <h2 id="victory-winner-name" class="victory-title">Team Koshary</h2>
+
+        <div class="final-score-box">
+          <div class="final-team final-team--a">
+            <span id="final-name-a">Team Koshary</span>
+            <strong id="final-score-a">7</strong>
+          </div>
+          <div class="final-dash">—</div>
+          <div class="final-team final-team--b">
+            <span id="final-name-b">Team Taameya</span>
+            <strong id="final-score-b">4</strong>
+          </div>
+        </div>
+
+        <div id="victory-stats" class="victory-stats"></div>
+      </div>
+
+      <footer class="sticky-footer sticky-footer--stack">
+        <button id="btn-play-again" class="btn btn--gold btn--xl" type="button">
+          Play Again 🔥
+        </button>
+        <button id="btn-victory-home" class="btn btn--ghost" type="button">
+          Back to Setup
+        </button>
+      </footer>
+    </section>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- Pause Modal -->
+    <div id="modal-pause" class="modal hidden" role="dialog" aria-modal="true" aria-label="Paused">
+      <div class="modal__backdrop"></div>
+      <div class="modal__card">
+        <h3 class="modal__title">Paused ⏸️</h3>
+        <p class="modal__text">Timer is frozen. Ready to jump back in?</p>
+        <div class="modal__actions">
+          <button id="btn-resume" class="btn btn--primary" type="button">Resume ▶️</button>
+          <button id="btn-abort-round" class="btn btn--ghost" type="button">End Round</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- How to Play Modal -->
+    <div id="modal-rules" class="modal hidden" role="dialog" aria-modal="true" aria-label="How to Play">
+      <div class="modal__backdrop" data-close="modal-rules"></div>
+      <div class="modal__card modal__card--scroll">
+        <div class="modal__header">
+          <h3 class="modal__title">How to Play</h3>
+          <button class="icon-btn icon-btn--sm" type="button" data-close="modal-rules">✕</button>
+        </div>
+        <ol class="rules-list">
+          <li><strong>Split into 2 teams</strong> and sit in a circle alternating Team A and Team B.</li>
+          <li><strong>Describe the Egyptian phrase</strong> using any words or gestures — but <strong>don't say any word in the phrase</strong>, translate it, or spell it.</li>
+          <li>As soon as your team guesses it, tap <strong>Got It — Pass!</strong> and hand the phone to the next person (the other team).</li>
+          <li><strong>The timer is hidden</strong> and speeds up. Whoever is holding the phone when it buzzes loses the round — the other team gets <strong>+1 point</strong>.</li>
+          <li>First team to reach the target score wins 🏆</li>
+        </ol>
+        <button class="btn btn--primary" type="button" data-close="modal-rules">Got It</button>
+      </div>
+    </div>
+
+    <!-- Tester Feedback / Flag Modal -->
+    <div id="modal-flag" class="modal hidden" role="dialog" aria-modal="true" aria-label="Rate Phrase">
+      <div class="modal__backdrop" data-close="modal-flag"></div>
+      <div class="modal__card">
+        <div class="modal__header">
+          <h3 class="modal__title">Rate Phrase 🧪</h3>
+          <button class="icon-btn icon-btn--sm" type="button" data-close="modal-flag">✕</button>
+        </div>
+        <p id="flag-phrase-preview" class="flag-preview arabic-text" dir="rtl" lang="ar"></p>
+        <div class="flag-options">
+          <button type="button" class="flag-opt" data-reason="Love it ⭐">Love it ⭐</button>
+          <button type="button" class="flag-opt" data-reason="Too hard 🤯">Too hard 🤯</button>
+          <button type="button" class="flag-opt" data-reason="Weak / cut 🗑️">Weak / cut 🗑️</button>
+          <button type="button" class="flag-opt" data-reason="Typo ✏️">Typo ✏️</button>
+        </div>
+        <button class="btn btn--ghost" type="button" data-close="modal-flag">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Flagged Phrases Review Drawer -->
+    <div id="modal-feedback-list" class="modal hidden" role="dialog" aria-modal="true" aria-label="Flagged Phrases">
+      <div class="modal__backdrop" data-close="modal-feedback-list"></div>
+      <div class="modal__card modal__card--scroll">
+        <div class="modal__header">
+          <h3 class="modal__title">Test Notes 🚩</h3>
+          <button class="icon-btn icon-btn--sm" type="button" data-close="modal-feedback-list">✕</button>
+        </div>
+        <div id="feedback-items-container" class="feedback-list"></div>
+        <div class="modal__actions">
+          <button id="btn-copy-feedback" class="btn btn--primary" type="button">Copy Notes 📋</button>
+          <button id="btn-clear-feedback" class="btn btn--ghost" type="button">Clear All</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Temporary Dev Sound Lab Modal (removed once we pick 1 signature sound) -->
+    <div id="modal-sound-lab" class="modal hidden" role="dialog" aria-modal="true" aria-label="Sound Lab">
+      <div class="modal__backdrop" data-close="modal-sound-lab"></div>
+      <div class="modal__card modal__card--scroll">
+        <div class="modal__header">
+          <h3 class="modal__title">Sound Lab 🧪</h3>
+          <button class="icon-btn icon-btn--sm" type="button" data-close="modal-sound-lab">✕</button>
+        </div>
+        <p class="modal__text">Temporary tester — tap ▶ on any ticking beat to hear the full 4.5s countdown into the buzzer.</p>
+
+        <div class="lab-section-label">1. Escalating Ticking Beat</div>
+        <div id="tick-options-list" class="buzzer-list"></div>
+
+        <div class="lab-section-label">2. Final Buzzer (saved options)</div>
+        <div id="buzzer-chips-list" class="buzzer-chips"></div>
+
+        <div class="modal__actions">
+          <button id="btn-preview-combo" class="btn btn--primary" type="button">
+            ▶ Play Full Countdown + Buzzer
+          </button>
+          <button class="btn btn--ghost" type="button" data-close="modal-sound-lab">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

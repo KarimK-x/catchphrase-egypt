@@ -1,0 +1,20 @@
+{
+  "name": "Catchphrase — Egyptian Edition",
+  "short_name": "Catchphrase EG",
+  "description": "Fast-paced Egyptian Catchphrase party game. Describe it and pass the phone before it buzzes!",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0D1021",
+  "theme_color": "#0D1021",
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
